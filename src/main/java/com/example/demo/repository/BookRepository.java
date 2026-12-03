@@ -28,4 +28,19 @@ public class BookRepository {
     books.add(book);
     return book;
   }
+
+  // (3) 書籍の編集
+  public void update(Book updatedBook) {
+    for (int i = 0; i < books.size(); i++) {
+      if (books.get(i).getId().equals(updatedBook.getId())) {
+        books.set(i, updatedBook);
+        return;
+      }
+    }
+  }
+
+  // (4) 書籍の削除
+  public Boolean deleteById(Integer id) {
+    return books.removeIf(book -> book.getId().equals(id));
+  }
 }

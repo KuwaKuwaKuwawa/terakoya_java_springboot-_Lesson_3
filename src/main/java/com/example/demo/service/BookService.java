@@ -22,4 +22,14 @@ public class BookService {
   public Book add(Book book) {
     return bookRepository.save(book);
   }
+
+  // (3) 書籍の編集
+  public void update(Book book) {
+    bookRepository.update(book);
+  }
+
+  // (4) 書籍の削除
+  public Boolean delete(Integer id) {
+    return bookRepository.deleteById(id);
+  }
 }

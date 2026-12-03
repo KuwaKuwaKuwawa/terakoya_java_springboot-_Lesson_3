@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import com.example.demo.model.Book;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/books")
@@ -30,6 +32,22 @@ public class BookController {
   @PostMapping("/add")
   public String add(@ModelAttribute Book book) {
     bookService.add(book);
+    return "redirect:/books";
+  }
+
+  // (3) 書籍の編集
+  @PostMapping("/edit")
+  public String edit(@ModelAttribute Book book) {
+    bookService.update(book);
+    return "redirect:/books";
+  }
+
+  // (4) 書籍の削除
+  @PostMapping("/delete")
+  public String delete(@RequestParam Integer id, RedirectAttributes redirectAttributes) {
+    Boolean deleted = bookService.delete(id);
+    redirectAttributes.addFlashAttribute("message",
+        deleted ? "削除しました。" : "指定されたIDの書籍は存在しません。");
     return "redirect:/books";
   }
 }
