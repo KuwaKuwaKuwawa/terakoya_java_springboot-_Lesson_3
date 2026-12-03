@@ -1,5 +1,8 @@
 spring:
   application:
     name: springboot-app
+  thymeleaf:
+    cache: false
+
 server:
   port: 8080

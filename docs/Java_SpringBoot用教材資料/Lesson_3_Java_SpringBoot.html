@@ -3,396 +3,1304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lesson_3 - Java・Spring Bootで書籍管理機能を作ってみよう</title>
+<title>Lesson_3 - Java・Spring BootでWeb画面を作ってみよう</title>
 <style>
 *{box-sizing:border-box}body{font-family:"Segoe UI",Meiryo,sans-serif;background:#1e1e2e;color:#cdd6f4;line-height:1.75;margin:0;padding:24px}main{max-width:1050px;margin:auto}h1{color:#ffcc00;border-bottom:2px solid #ffcc00;padding-bottom:8px;font-size:2rem}h2{color:#89b4fa;border-bottom:1px solid #89b4fa;padding-bottom:6px;margin-top:2.2em}h3{color:#f38ba8;margin-top:1.6em}h4{color:#cba6f7}strong{color:#f38ba8}a{color:#fab387}code{font-family:Consolas,"Courier New",monospace;background:#313244;color:#f9e2af;padding:2px 5px;border-radius:4px}pre{overflow:auto;background:#f5f5f5;color:#333;padding:16px;border-radius:6px;border:1px solid #d6d6d6;line-height:1.5}pre code{background:transparent;color:#333;padding:0;white-space:pre}table{border-collapse:collapse;width:100%;margin:12px 0;display:block;overflow-x:auto}th,td{border:1px solid #45475a;padding:8px 12px;text-align:left}th{background:#585b70}blockquote{border-left:4px solid #fab387;background:#313244;color:#fab387;padding:10px 14px;margin:16px 0}li{margin:.25em 0}.note{border-left:4px solid #89b4fa;background:#313244;padding:12px 16px;border-radius:4px}.answer{margin:12px 0;padding:12px;border:1px solid #585b70;border-radius:6px}summary{cursor:pointer;color:#fab387;font-weight:bold}.small{font-size:.92em;color:#a6adc8}.toc{background:#313244;padding:16px;border-radius:8px}.toc a{text-decoration:none}
 </style>
 </head>
 <body><main>
-<h1>Java・Spring Bootを使って、書籍管理機能を作ってみよう!!</h1>
-
+<h1>Java(Spring Boot)を使って、Webアプリの画面を作ってみよう!!</h1>
 <h2>1. はじめに</h2>
 <h3>目的とゴール</h3>
 <ul>
-<li><strong>目的</strong>: JavaとSpring Bootを使用して、書籍管理アプリケーションの基本的な機能を作成する。</li>
+<li><strong>目的</strong>: Spring Boot と Thymeleaf を使用して、サーバーサイドで画面(HTML)を生成する基本的な方法を学ぶ。</li>
 <li><strong>ゴール</strong>:
 <ul>
-<li>Controller・Service・Repositoryの役割と処理の流れを理解する。</li>
-<li>書籍一覧の取得、書籍の登録、編集、削除を実装する。</li>
-<li>JavaのListを使ったデータの追加・更新・削除方法を理解する。</li>
-<li>検索結果の型に<code>Book</code>、削除結果の型に<code>boolean</code>を使用する。</li>
-</ul></li></ul>
-
+<li><code>@Controller</code> / <code>Model</code> / Thymeleaf の役割と連携の流れを理解する。</li>
+<li>書籍管理アプリ(一覧・登録・編集・削除)の画面を作成する。</li>
+<li>Controller → Service → Repository の層構造に沿って、処理を分けて書けるようになる。</li>
+</ul>
+</li>
+</ul>
 <h3>技術要素</h3>
-<ul><li>言語: Java</li><li>フレームワーク: Spring Boot</li><li>ビルドツール: Gradle</li><li>データ管理: JavaのList（DBは使用しない）</li><li>通信形式: HTTP / JSON</li></ul>
-
-<h2>2. 環境構築</h2>
-<h3>エディタ</h3>
-<ul><li><strong>推奨エディタ</strong>: VS Code または IntelliJ IDEA</li><li><strong>VS Codeで利用する拡張機能</strong>: Extension Pack for Java、Spring Boot Extension Pack</li></ul>
-
-<h3>Spring Bootプロジェクトの準備</h3>
-<ol>
-<li><strong>Javaのバージョン確認</strong><pre><code>java -version</code></pre>Java 17以上を使用します。</li>
-<li><strong>Spring Initializrでプロジェクトを作成</strong><p><a href="https://start.spring.io/">https://start.spring.io/</a> を開き、以下の設定で作成します。</p>
-<table><tr><th>項目</th><th>設定</th></tr><tr><td>Project</td><td>Gradle - Groovy</td></tr><tr><td>Language</td><td>Java</td></tr><tr><td>Spring Boot</td><td>画面で選択できる安定版</td></tr><tr><td>Group</td><td>com.example</td></tr><tr><td>Artifact</td><td>demo</td></tr><tr><td>Packaging</td><td>Jar</td></tr><tr><td>Java</td><td>17以上（Spring Bootに対応する版）</td></tr><tr><td>Dependencies</td><td>Spring Web</td></tr></table>
-<p>GenerateでダウンロードしたZIPを展開して開きます。</p></li>
-<li><strong>フォルダ構成</strong><pre><code>src/main/java/com/example/demo
-├── DemoApplication.java
-├── controller
-│   └── BookController.java
-├── service
-│   └── BookService.java
-├── repository
-│   └── BookRepository.java
-└── model
-    ├── Book.java
-    └── BookRequest.java</code></pre>
-<ul><li><code>controller</code>: HTTPリクエストを受け付ける。</li><li><code>service</code>: 書籍管理の処理を行う。</li><li><code>repository</code>: 書籍データを管理する。</li><li><code>model</code>: 書籍データやリクエストデータの構造を定義する。</li></ul></li>
-<li><strong>サーバー起動</strong><pre><code># Windows
-.\gradlew.bat bootRun
-
-# macOS / Linux
-./gradlew bootRun</code></pre>
-<p>起動ログにTomcatがポート8080で起動した旨が表示されれば成功です。</p></li>
-</ol>
-
-<h2>3. 基礎学習</h2>
-<h3>Javaでデータを管理する</h3>
-<p>Lesson_1と同様に、今回はデータベースを使用せず、<code>List&lt;Book&gt;</code>で書籍情報を管理します。Listは複数のデータを順番に保持できる仕組みです。</p>
-<pre><code>List&lt;Book&gt; books = new ArrayList&lt;&gt;();</code></pre>
-<h3>メソッドの戻り値</h3>
-<table><tr><th>型</th><th>用途</th><th>例</th></tr>
-<tr><td><code>List&lt;Book&gt;</code></td><td>複数の書籍を返す</td><td>書籍一覧の取得</td></tr>
-<tr><td><code>Book</code></td><td>書籍1件を返す</td><td>IDによる検索</td></tr>
-<tr><td><code>boolean</code></td><td>成功・失敗をtrue / falseで返す</td><td>書籍の削除</td></tr>
+<table>
+<thead>
+<tr>
+<th>区分</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>言語</td>
+<td>Java</td>
+</tr>
+<tr>
+<td>フレームワーク</td>
+<td>Spring Boot (Gradle)</td>
+</tr>
+<tr>
+<td>テンプレートエンジン</td>
+<td>Thymeleaf</td>
+</tr>
+<tr>
+<td>UI ライブラリ</td>
+<td>Bootstrap (CDN 経由)</td>
+</tr>
+<tr>
+<td>データ保管</td>
+<td>メモリ上の <code>List</code> (DB 連携は次の Lesson 以降で追加予定)</td>
+</tr>
+</tbody>
 </table>
-<div class="note"><strong>今回の指定:</strong> 1件の書籍を検索するメソッドの戻り値は<code>Book</code>、削除メソッドの戻り値は<code>boolean</code>にします。</div>
+<h3>今回の方針(A案)とその位置づけ</h3>
+<p>画面の作り方には大きく2通りあります。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A案: Thymeleaf (サーバーサイドレンダリング)</th>
+<th>B案: 静的 HTML + JavaScript + REST API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>画面の作成場所</td>
+<td>サーバー (Spring Boot)</td>
+<td>ブラウザ (JavaScript)</td>
+</tr>
+<tr>
+<td>HTML の置き場所</td>
+<td><code>resources/templates</code></td>
+<td><code>resources/static</code></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>@Controller</code></td>
+<td><code>@RestController</code></td>
+</tr>
+<tr>
+<td>データの受け渡し</td>
+<td><code>Model</code></td>
+<td>JSON</td>
+</tr>
+<tr>
+<td>本 Lesson での扱い</td>
+<td><strong>メイン</strong></td>
+<td>演習問題の後に<strong>参考</strong>として掲載</td>
+</tr>
+</tbody>
+</table>
+<p>本 Lesson は A案 で進めます。B案は「同じ Service / Repository を使って、画面側だけ作り方を変えるとどうなるか」を知るための参考です。</p>
+<h3>元の React 版との対応</h3>
+<p>React 版 (Lesson_3) で学んだ考え方は、Spring Boot でも次のように対応します。</p>
+<table>
+<thead>
+<tr>
+<th>React</th>
+<th>Spring Boot + Thymeleaf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>コンポーネント</td>
+<td>HTML テンプレート + Controller のメソッド</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td><code>Model</code> に詰めた値</td>
+</tr>
+<tr>
+<td><code>useState</code> で保持するデータ</td>
+<td>Repository が保持する <code>List</code></td>
+</tr>
+<tr>
+<td><code>map</code> による繰り返し表示</td>
+<td><code>th:each</code></td>
+</tr>
+<tr>
+<td><code>{book.title}</code></td>
+<td><code>th:text=&quot;${book.title}&quot;</code></td>
+</tr>
+<tr>
+<td>フォームの <code>onSubmit</code></td>
+<td><code>&lt;form method=&quot;post&quot; th:action=&quot;...&quot;&gt;</code> + <code>@PostMapping</code></td>
+</tr>
+<tr>
+<td>状態を更新すると再描画</td>
+<td>処理後に<strong>リダイレクト</strong>して再表示</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. 環境構築</h2>
+<h3>現在のフォルダ構成</h3>
+<p>既存のフォルダ構成は<strong>変更しません</strong>。<code>resources</code> の下に <code>templates</code> フォルダを<strong>追加するだけ</strong>です。</p>
+<pre><code class="language-text">springboot-app
+├── build.gradle
+├── README.md
+└── src
+    ├── main
+    │   ├── java/com/example/demo
+    │   │   ├── DemoApplication.java
+    │   │   ├── controller
+    │   │   │   ├── HelloController.java
+    │   │   │   └── BookController.java
+    │   │   ├── service
+    │   │   │   └── BookService.java
+    │   │   ├── repository
+    │   │   │   └── BookRepository.java
+    │   │   └── model
+    │   │       ├── Book.java
+    │   │       └── BookRequest.java
+    │   └── resources
+    │       ├── application.yml
+    │       └── templates          ← 今回追加 (hello.html / books.html)
+    └── test
+        └── java/com/example/demo
+</code></pre>
+<blockquote>
+<p><strong>注意</strong>: フォルダ名は <code>template</code> ではなく <strong><code>templates</code>(複数形)</strong> です。Spring Boot は <code>resources/templates</code> を自動で探すため、名前が違うと画面が見つかりません。</p>
+</blockquote>
+<h3>手順</h3>
+<ol>
+<li>
+<p><strong>依存関係の追加</strong>:
+<code>build.gradle</code> の <code>dependencies</code> に Thymeleaf を追加します (<code>spring-boot-starter-web</code> は追加済みの前提です)。</p>
+<pre><code class="language-groovy">dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf' // 追加
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+</code></pre>
+<p>追加後は Gradle の再読み込み (リフレッシュ) を行ってください。</p>
+</li>
+<li>
+<p><strong>テンプレート用フォルダの作成</strong>:
+<code>src/main/resources</code> の下に <code>templates</code> フォルダを作成します。</p>
+<pre><code class="language-bash">mkdir src/main/resources/templates
+</code></pre>
+</li>
+<li>
+<p><strong>(任意) 開発中のキャッシュ無効化</strong>:
+HTML を修正したらすぐ反映されるように、<code>application.yml</code> に追記します。</p>
+<pre><code class="language-yaml">spring:
+  thymeleaf:
+    cache: false
+</code></pre>
+</li>
+<li>
+<p><strong>Hello World の確認</strong>:</p>
+<p><code>src/main/java/com/example/demo/controller/HelloController.java</code> を次のようにします。</p>
+<pre><code class="language-java">package com.example.demo.controller;
 
-<h2>4. Spring Bootで書籍管理機能を作成しよう</h2>
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class HelloController {
+
+    @GetMapping(&quot;/hello&quot;)
+    public String hello(Model model) {
+        model.addAttribute(&quot;message&quot;, &quot;Hello, World!&quot;);
+        return &quot;hello&quot;;
+    }
+}
+</code></pre>
+<p><code>src/main/resources/templates/hello.html</code> を作成します。</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot; xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;title&gt;Hello&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 th:text=&quot;${message}&quot;&gt;ここはサーバーの値に置き換わります&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>アプリを起動します。</p>
+<pre><code class="language-bash">./gradlew bootRun
+</code></pre>
+<p><a href="http://localhost:8080/hello">http://localhost:8080/hello</a> をブラウザで表示し、<code>Hello, World!</code> が表示されていることを確認します。</p>
+<ul>
+<li><code>return &quot;hello&quot;;</code> は「<code>templates/hello.html</code> を表示して」という意味です (拡張子は付けません)。</li>
+<li><code>model.addAttribute(&quot;message&quot;, ...)</code> で渡した値を、HTML 側で <code>${message}</code> として取り出します。</li>
+<li>HTML の中身 (「ここはサーバーの値に〜」) は、Thymeleaf が処理されると <code>Hello, World!</code> に置き換わります。</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>つまずきポイント</strong>: もともと <code>HelloController</code> が <code>@RestController</code> で作られている場合、<code>&quot;hello&quot;</code> という<strong>文字列がそのまま画面に表示</strong>されます。画面を返したい場合は <code>@Controller</code> にしてください。</p>
+</blockquote>
+<hr />
+<h2>3. 基礎学習</h2>
+<h3>Spring MVC の基本的な流れ</h3>
+<pre><code class="language-text">ブラウザ ──(1) リクエスト──▶ Controller ──(2) 呼び出し──▶ Service ──▶ Repository
+   ▲                            │
+   │                            └─(3) Model に値をセット
+   └──(5) 完成した HTML ─── Thymeleaf ◀─(4) テンプレート名を返す
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>役割</th>
+<th>今回のファイル</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller</td>
+<td>リクエストを受け取り、画面名と表示データを返す</td>
+<td><code>BookController</code></td>
+</tr>
+<tr>
+<td>Service</td>
+<td>業務ロジックを担当する</td>
+<td><code>BookService</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>データの保管・取得を担当する</td>
+<td><code>BookRepository</code></td>
+</tr>
+<tr>
+<td>Model</td>
+<td>データの入れ物</td>
+<td><code>Book</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>@Controller</code> とは</h3>
+<p>画面 (HTML) を返す Controller に付けるアノテーションです。</p>
+<pre><code class="language-java">@Controller
+public class SampleController {
+
+    @GetMapping(&quot;/sample&quot;)
+    public String sample() {
+        return &quot;sample&quot;; // templates/sample.html を表示
+    }
+}
+</code></pre>
+<ul>
+<li><code>@GetMapping(&quot;/sample&quot;)</code>: <code>GET /sample</code> のリクエストを、このメソッドで処理する。</li>
+<li>戻り値の <code>String</code> は<strong>テンプレート名</strong>として扱われる。</li>
+</ul>
+<blockquote>
+<p><code>@RestController</code> との違い: <code>@RestController</code> は戻り値を<strong>そのままレスポンス (JSON など)</strong> として返します。B案で使います。</p>
+</blockquote>
+<h3><code>Model</code> とは</h3>
+<p>Controller から HTML へ<strong>表示用データを渡すための入れ物</strong>です。React の <code>props</code> に近いイメージです。</p>
+<pre><code class="language-java">@GetMapping(&quot;/sample&quot;)
+public String sample(Model model) {
+    model.addAttribute(&quot;name&quot;, &quot;Spring&quot;);
+    return &quot;sample&quot;;
+}
+</code></pre>
+<ul>
+<li><code>addAttribute(&quot;名前&quot;, 値)</code> で値を詰める。</li>
+<li>HTML 側では <code>${名前}</code> で取り出す。</li>
+<li><code>Model</code> の中身は<strong>そのリクエストの間だけ</strong>有効。次のリクエストには引き継がれない。</li>
+</ul>
+<h3>Thymeleaf の基本構文</h3>
+<p>HTML の先頭に、名前空間を宣言します。</p>
+<pre><code class="language-html">&lt;html xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>構文</th>
+<th>意味</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>th:text</code></td>
+<td>要素の文字を置き換える</td>
+<td><code>&lt;p th:text=&quot;${name}&quot;&gt;仮の文字&lt;/p&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:each</code></td>
+<td>繰り返し表示 (React の <code>map</code>)</td>
+<td><code>&lt;li th:each=&quot;book : ${books}&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:action</code></td>
+<td>フォームの送信先を指定</td>
+<td><code>&lt;form th:action=&quot;@{/books/add}&quot; method=&quot;post&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:if</code></td>
+<td>条件が真のときだけ表示</td>
+<td><code>&lt;div th:if=&quot;${message}&quot;&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>式の書き方は3種類を押さえておきましょう。</p>
+<table>
+<thead>
+<tr>
+<th>記法</th>
+<th>意味</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>${...}</code></td>
+<td><code>Model</code> の値を取り出す</td>
+<td><code>${book.title}</code></td>
+</tr>
+<tr>
+<td><code>@{...}</code></td>
+<td>URL を作る</td>
+<td><code>@{/books/add}</code></td>
+</tr>
+<tr>
+<td><code>|...|</code></td>
+<td>文字列に値を埋め込む</td>
+<td><code>|${book.id} - ${book.title}|</code></td>
+</tr>
+</tbody>
+</table>
+<h4><code>th:text</code> と <code>th:each</code> の例</h4>
+<pre><code class="language-html">&lt;ul&gt;
+  &lt;li th:each=&quot;book : ${books}&quot; th:text=&quot;${book.title}&quot;&gt;本のタイトル&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+<ul>
+<li><code>book : ${books}</code> は、Java の拡張 for 文 <code>for (Book book : books)</code> と同じ読み方。</li>
+<li><code>${book.title}</code> は、<code>book.getTitle()</code> が呼ばれる (Book に getter が必要)。</li>
+</ul>
+<h4><code>th:action</code> の例</h4>
+<pre><code class="language-html">&lt;form th:action=&quot;@{/books/add}&quot; method=&quot;post&quot;&gt;
+  &lt;input type=&quot;text&quot; name=&quot;title&quot;&gt;
+  &lt;button type=&quot;submit&quot;&gt;追加&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<ul>
+<li><code>method=&quot;post&quot;</code> で、<code>POST /books/add</code> が送信される。</li>
+<li><code>th:action</code> を使うと、アプリのコンテキストパスが自動で補われる。Spring Security を導入した場合は、CSRF 対策のトークンも自動で付与される。</li>
+</ul>
+<h3>フォーム送信の受け取り方</h3>
+<p>HTML の <code>name</code> 属性と、Java 側の<strong>フィールド名・引数名を一致</strong>させます。</p>
+<pre><code class="language-java">// &lt;input name=&quot;title&quot;&gt; &lt;input name=&quot;author&quot;&gt; を Book で受け取る
+@PostMapping(&quot;/add&quot;)
+public String add(@ModelAttribute Book book) {
+    ...
+}
+
+// &lt;input name=&quot;id&quot;&gt; を単体で受け取る
+@PostMapping(&quot;/delete&quot;)
+public String delete(@RequestParam Integer id) {
+    ...
+}
+</code></pre>
+<ul>
+<li><code>@ModelAttribute</code>: 複数の入力値を、1つのオブジェクト (<code>Book</code>) にまとめて受け取る。</li>
+<li><code>@RequestParam</code>: 入力値を1つずつ受け取る。</li>
+<li>文字列から <code>Integer</code> への変換は Spring が自動で行う (React 版の <code>parseInt</code> は不要)。</li>
+</ul>
+<h3>特殊なお作法: 「POST のあとはリダイレクト」</h3>
+<p>登録や削除の POST 処理のあとに、そのまま画面を返すと、<strong>ブラウザの更新ボタンで同じ登録が二重に実行</strong>されてしまいます。</p>
+<pre><code class="language-java">@PostMapping(&quot;/add&quot;)
+public String add(@ModelAttribute Book book) {
+    bookService.add(book);
+    return &quot;redirect:/books&quot;; // 画面を直接返さず、一覧へ移動させる
+}
+</code></pre>
+<ul>
+<li><code>redirect:/books</code> は、ブラウザに「<code>/books</code> に GET し直して」と指示する。</li>
+<li>この流れ (POST → Redirect → GET) を <strong>PRG パターン</strong> と呼び、現場でもよく使う。</li>
+<li>リダイレクト先に 1回だけメッセージを渡したいときは <code>RedirectAttributes#addFlashAttribute</code> を使う(削除の章で登場)。</li>
+</ul>
+<h3>特殊なお作法: データの置き場所</h3>
+<table>
+<thead>
+<tr>
+<th>置き場所</th>
+<th>寿命</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Model</code></td>
+<td>1リクエストの間だけ</td>
+<td>画面に表示する値の受け渡し</td>
+</tr>
+<tr>
+<td>Repository のフィールド (<code>List</code>)</td>
+<td>アプリが起動している間</td>
+<td>書籍データの保管</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>React の <code>useState</code> に相当するものは、本 Lesson では <strong>Repository が持つ <code>List</code></strong> です。</li>
+<li><code>@Repository</code> / <code>@Service</code> / <code>@Controller</code> は、Spring が<strong>1つだけ作って使い回す (シングルトン)</strong>。そのため <code>List</code> の中身はリクエストをまたいで残る。</li>
+<li>アプリを再起動すると、データは初期状態に戻る。</li>
+</ul>
+<hr />
+<h2>4. Spring Boot で書籍管理 UI を作成しよう</h2>
 <h3>(0) 初期設定・準備</h3>
-<p>書籍情報はID・タイトル・著者で管理します。以下のコードをそれぞれのファイルに作成してください。</p>
-
-<h4>Book.java（書籍モデル）</h4>
-<pre><code>package com.example.demo.model;
+<p>今回作成するファイルの全体像です。<strong>既存のファイルに追記・編集するだけで、フォルダ構成は変わりません。</strong></p>
+<table>
+<thead>
+<tr>
+<th>機能</th>
+<th>作成・編集するファイル</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1) 一覧</td>
+<td><code>Book.java</code> / <code>BookRepository.java</code> / <code>BookService.java</code> / <code>BookController.java</code> / <code>templates/books.html</code></td>
+</tr>
+<tr>
+<td>(2) 登録</td>
+<td>同上 (メソッド・フォームを追加)</td>
+</tr>
+<tr>
+<td>(3) 編集</td>
+<td>同上 (練習問題)</td>
+</tr>
+<tr>
+<td>(4) 削除</td>
+<td>同上 (練習問題)</td>
+</tr>
+</tbody>
+</table>
+<p>使用する型のルールは次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>機能</th>
+<th>使用する型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一覧</td>
+<td><code>Book</code> (<code>List&lt;Book&gt;</code>)</td>
+</tr>
+<tr>
+<td>登録</td>
+<td><code>Book</code></td>
+</tr>
+<tr>
+<td>編集</td>
+<td><code>Book</code></td>
+</tr>
+<tr>
+<td>削除</td>
+<td><code>Boolean</code> (削除できたかどうかを返す)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>BookRequest.java</code> は今回は使いません。次の Lesson 以降で、API の入力用などとして扱う想定です。</p>
+</blockquote>
+<h3>(1) 書籍リストの表示</h3>
+<h4>Model の作成</h4>
+<p><code>src/main/java/com/example/demo/model/Book.java</code></p>
+<pre><code class="language-java">package com.example.demo.model;
 
 public class Book {
-    private int id;
+
+    private Integer id;
     private String title;
     private String author;
 
-    public Book() {}
+    public Book() {
+    }
 
-    public Book(int id, String title, String author) {
+    public Book(Integer id, String title, String author) {
         this.id = id;
         this.title = title;
         this.author = author;
     }
 
-    public int getId() { return id; }
-    public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-
-    public void setId(int id) { this.id = id; }
-    public void setTitle(String title) { this.title = title; }
-    public void setAuthor(String author) { this.author = author; }
-}</code></pre>
-
-<h4>BookRequest.java（登録・更新用データ）</h4>
-<pre><code>package com.example.demo.model;
-
-public class BookRequest {
-    private String title;
-    private String author;
-
-    public BookRequest() {}
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
     public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-
     public void setTitle(String title) { this.title = title; }
-    public void setAuthor(String author) { this.author = author; }
-}</code></pre>
-<p><code>Book</code>はアプリケーション内で扱う書籍データです。<code>BookRequest</code>は登録・更新時にクライアントから受け取るデータです。</p>
 
-<h4>BookRepository.java（データ管理）</h4>
-<pre><code>package com.example.demo.repository;
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+}
+</code></pre>
+<ul>
+<li>画面から送られた値を <code>Book</code> に詰める際、<strong>引数なしコンストラクタ</strong>と <strong>setter</strong> が必要になる。</li>
+<li>Thymeleaf の <code>${book.title}</code> は、<code>getTitle()</code> を呼び出している。</li>
+</ul>
+<h4>Repository の作成 (データの保管)</h4>
+<p><code>src/main/java/com/example/demo/repository/BookRepository.java</code></p>
+<pre><code class="language-java">package com.example.demo.repository;
 
 import com.example.demo.model.Book;
 import org.springframework.stereotype.Repository;
+
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 public class BookRepository {
+
     private final List&lt;Book&gt; books = new ArrayList&lt;&gt;();
+    private int nextId = 1;
 
     public BookRepository() {
-        books.add(new Book(1, "本1", "著者1"));
-        books.add(new Book(2, "本2", "著者2"));
-        books.add(new Book(3, "本3", "著者3"));
+        // 初期データ (React 版の useState の初期値に相当)
+        books.add(new Book(nextId++, &quot;本1&quot;, &quot;著者1&quot;));
+        books.add(new Book(nextId++, &quot;本2&quot;, &quot;著者2&quot;));
+        books.add(new Book(nextId++, &quot;本3&quot;, &quot;著者3&quot;));
     }
 
-    // 書籍一覧を取得
     public List&lt;Book&gt; findAll() {
         return new ArrayList&lt;&gt;(books);
     }
-
-    // IDで書籍を1件検索
-    public Book findById(int id) {
-        return books.stream()
-                .filter(book -&gt; book.getId() == id)
-                .findFirst()
-                .orElse(null);
-    }
-
-    // 書籍を追加
-    public Book save(Book book) {
-        books.add(book);
-        return book;
-    }
-
-    // IDで書籍を削除
-    public boolean deleteById(int id) {
-        return books.removeIf(book -&gt; book.getId() == id);
-    }
-
-    // 次に使用するIDを取得
-    public int nextId() {
-        return books.stream()
-                .mapToInt(Book::getId)
-                .max()
-                .orElse(0) + 1;
-    }
-}</code></pre>
+}
+</code></pre>
 <ul>
-<li><code>findAll()</code>: 書籍一覧を<code>List&lt;Book&gt;</code>で返します。</li>
-<li><code>findById(int id)</code>: IDに一致する書籍を<code>Book</code>で返します。見つからない場合は<code>null</code>です。</li>
-<li><code>save(Book book)</code>: Listに書籍を追加します。</li>
-<li><code>deleteById(int id)</code>: 削除できたかどうかを<code>boolean</code>で返します。</li>
+<li><code>@Repository</code> を付けると、Spring が管理するクラス (Bean) になる。</li>
+<li><code>findAll()</code> はコピーを返し、外部から <code>books</code> を直接書き換えられないようにしている。</li>
+<li><code>nextId</code> は ID 採番用のカウンタ。削除しても ID が重複しないように、<code>List</code> の件数ではなく<strong>カウンタを増やす方式</strong>にしている。</li>
 </ul>
-
-<h3>(1) 書籍リストの表示</h3>
-<p>まず、Repositoryから全書籍を取得する処理をServiceとControllerに追加します。</p>
-<h4>BookService.java</h4>
-<pre><code>package com.example.demo.service;
+<h4>Service の作成 (業務ロジック)</h4>
+<p><code>src/main/java/com/example/demo/service/BookService.java</code></p>
+<pre><code class="language-java">package com.example.demo.service;
 
 import com.example.demo.model.Book;
-import com.example.demo.model.BookRequest;
 import com.example.demo.repository.BookRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class BookService {
+
     private final BookRepository bookRepository;
 
     public BookService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
 
-    // 書籍一覧を取得
-    public List&lt;Book&gt; getBooks() {
+    public List&lt;Book&gt; findAll() {
         return bookRepository.findAll();
     }
-}</code></pre>
-<h4>BookController.java</h4>
-<pre><code>package com.example.demo.controller;
-
-import com.example.demo.model.Book;
-import com.example.demo.model.BookRequest;
-import com.example.demo.service.BookService;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
-
-@RestController
-@RequestMapping("/api")
-public class BookController {
-    private final BookService bookService;
-
-    public BookController(BookService bookService) {
-        this.bookService = bookService;
-    }
-
-    // 書籍一覧を取得
-    @GetMapping("/books")
-    public List&lt;Book&gt; getBooks() {
-        return bookService.getBooks();
-    }
-}</code></pre>
-<p><code>GET /api/books</code>にアクセスすると、書籍一覧がJSONで返ります。</p>
-<pre><code>[
-  {"id":1,"title":"本1","author":"著者1"},
-  {"id":2,"title":"本2","author":"著者2"},
-  {"id":3,"title":"本3","author":"著者3"}
-]</code></pre>
-
-<h3>(2) 書籍の登録</h3>
-<p>POSTリクエストで受け取った書籍情報を新しいBookとして作成し、Repositoryに追加します。</p>
-<h4>BookService.javaに追加</h4>
-<pre><code>public Book addBook(BookRequest request) {
-    Book newBook = new Book(
-            bookRepository.nextId(),
-            request.getTitle(),
-            request.getAuthor()
-    );
-    return bookRepository.save(newBook);
-}</code></pre>
-<h4>BookController.javaに追加</h4>
-<pre><code>@PostMapping("/books")
-public Book addBook(@RequestBody BookRequest request) {
-    return bookService.addBook(request);
-}</code></pre>
-<p><strong>リクエスト例:</strong> POST <code>http://localhost:8080/api/books</code></p>
-<pre><code>{
-  "title": "新しい本",
-  "author": "新しい著者"
-}</code></pre>
-<p>登録が成功すると、採番されたIDを含むBookが返ります。</p>
-
-<h3>(3) 書籍の編集</h3>
-<p>指定したIDの書籍を検索し、タイトルと著者を更新します。検索結果は1件の書籍なので、戻り値の型は<code>Book</code>です。</p>
-<h4>BookService.javaに追加</h4>
-<pre><code>public Book updateBook(int id, BookRequest request) {
-    Book book = bookRepository.findById(id);
-
-    if (book == null) {
-        return null;
-    }
-
-    book.setTitle(request.getTitle());
-    book.setAuthor(request.getAuthor());
-
-    return book;
-}</code></pre>
-<h4>BookController.javaに追加</h4>
-<pre><code>@PutMapping("/books/{id}")
-public Book updateBook(
-        @PathVariable int id,
-        @RequestBody BookRequest request) {
-    return bookService.updateBook(id, request);
-}</code></pre>
-<p><strong>リクエスト例:</strong> PUT <code>http://localhost:8080/api/books/1</code></p>
-<pre><code>{
-  "title": "更新後の本",
-  "author": "更新後の著者"
-}</code></pre>
-<p>ID=1の書籍が見つかれば更新後のBookが返ります。見つからない場合は、この簡易実装では<code>null</code>が返ります。</p>
-
-<h3>(4) 書籍の削除</h3>
-<p>指定したIDの書籍を削除します。削除できたかどうかを判定するため、戻り値の型には<code>boolean</code>を使用します。</p>
-<h4>BookService.javaに追加</h4>
-<pre><code>public boolean deleteBook(int id) {
-    return bookRepository.deleteById(id);
-}</code></pre>
-<h4>BookController.javaに追加</h4>
-<pre><code>@DeleteMapping("/books/{id}")
-public boolean deleteBook(@PathVariable int id) {
-    return bookService.deleteBook(id);
-}</code></pre>
-<p><strong>リクエスト例:</strong> DELETE <code>http://localhost:8080/api/books/1</code></p>
-<table><tr><th>結果</th><th>レスポンス</th></tr><tr><td>指定したIDの書籍を削除できた</td><td><code>true</code></td></tr><tr><td>指定したIDの書籍が存在しなかった</td><td><code>false</code></td></tr></table>
-
-<h3>(5) IDで書籍を検索する</h3>
-<p>指定したIDの書籍を1件取得します。検索結果の型は指定どおり<code>Book</code>を使用します。</p>
-<h4>BookService.javaに追加</h4>
-<pre><code>public Book getBookById(int id) {
-    return bookRepository.findById(id);
-}</code></pre>
-<h4>BookController.javaに追加</h4>
-<pre><code>@GetMapping("/books/{id}")
-public Book getBookById(@PathVariable int id) {
-    return bookService.getBookById(id);
-}</code></pre>
-<p><strong>確認:</strong> GET <code>http://localhost:8080/api/books/1</code></p>
-<pre><code>{"id":1,"title":"本1","author":"著者1"}</code></pre>
-<div class="note"><strong>注意:</strong> <code>/books/{id}</code>はID検索用、<code>/books</code>は一覧取得用です。著者名などの条件検索を追加する場合は、別のURL（例: <code>/books/search</code>）と<code>@RequestParam</code>を利用できます。今回の1件検索の戻り値は<code>Book</code>です。</div>
-
-<h3>(6) Controllerの完成形</h3>
-<p>ここまでの処理をまとめたBookController.javaです。上記の各メソッドを個別に追加した場合は、重複して貼り付けず、完成形と見比べてください。</p>
-<pre><code>package com.example.demo.controller;
-
-import com.example.demo.model.Book;
-import com.example.demo.model.BookRequest;
-import com.example.demo.service.BookService;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
-
-@RestController
-@RequestMapping("/api")
-public class BookController {
-    private final BookService bookService;
-
-    public BookController(BookService bookService) {
-        this.bookService = bookService;
-    }
-
-    @GetMapping("/books")
-    public List&lt;Book&gt; getBooks() {
-        return bookService.getBooks();
-    }
-
-    @PostMapping("/books")
-    public Book addBook(@RequestBody BookRequest request) {
-        return bookService.addBook(request);
-    }
-
-    @PutMapping("/books/{id}")
-    public Book updateBook(@PathVariable int id,
-                           @RequestBody BookRequest request) {
-        return bookService.updateBook(id, request);
-    }
-
-    @DeleteMapping("/books/{id}")
-    public boolean deleteBook(@PathVariable int id) {
-        return bookService.deleteBook(id);
-    }
-
-    @GetMapping("/books/{id}")
-    public Book getBookById(@PathVariable int id) {
-        return bookService.getBookById(id);
-    }
-}</code></pre>
-
-<h2>5. APIの確認</h2>
-<table>
-<tr><th>機能</th><th>HTTPメソッド</th><th>URL</th><th>戻り値</th></tr>
-<tr><td>書籍一覧取得</td><td>GET</td><td>/api/books</td><td><code>List&lt;Book&gt;</code></td></tr>
-<tr><td>書籍登録</td><td>POST</td><td>/api/books</td><td><code>Book</code></td></tr>
-<tr><td>書籍編集</td><td>PUT</td><td>/api/books/{id}</td><td><code>Book</code></td></tr>
-<tr><td>書籍削除</td><td>DELETE</td><td>/api/books/{id}</td><td><code>boolean</code></td></tr>
-<tr><td>ID検索</td><td>GET</td><td>/api/books/{id}</td><td><code>Book</code></td></tr>
-</table>
-<p>サーバーを起動し、Postmanやcurlなどを使って各APIを確認してください。</p>
-<pre><code># 一覧取得
-curl http://localhost:8080/api/books
-
-# ID検索
-curl http://localhost:8080/api/books/1
-
-# 登録（Windows PowerShellではcurlの代わりにInvoke-RestMethodも利用できます）
-curl -X POST http://localhost:8080/api/books ^
-  -H "Content-Type: application/json" ^
-  -d "{\"title\":\"新しい本\",\"author\":\"新しい著者\"}"
-
-# 削除
-curl -X DELETE http://localhost:8080/api/books/1</code></pre>
-
-<h2>6. Java・Spring Bootの演習問題</h2>
-<h3>1. 書籍の一覧を取得する処理に、初期データを1件追加してください。</h3>
-<ul><li><strong>課題</strong>: RepositoryのコンストラクタにBookを追加してください。</li><li><strong>ヒント</strong>: <code>books.add(new Book(4, "本4", "著者4"));</code></li></ul>
-<h3>2. IDを指定して書籍を検索する処理を説明してください。</h3>
-<ul><li><strong>課題</strong>: <code>findById(int id)</code>が何を返すか説明してください。</li><li><strong>ヒント</strong>: 戻り値は<code>Book</code>です。該当データがなければ<code>null</code>を返します。</li></ul>
-<h3>3. 削除処理の戻り値を確認してください。</h3>
-<ul><li><strong>課題</strong>: 存在するIDと存在しないIDを指定し、戻り値の違いを確認してください。</li><li><strong>ヒント</strong>: 削除に成功すると<code>true</code>、削除対象がなければ<code>false</code>です。</li></ul>
-
-<h2>学習のポイント・振り返り</h2>
+}
+</code></pre>
 <ul>
-<li>ControllerはHTTPリクエストを受け付け、Serviceに処理を依頼する。</li>
-<li>Serviceは書籍管理の処理を担当し、Repositoryを利用する。</li>
-<li>RepositoryはListを使って書籍データを取得・追加・更新・削除する。</li>
-<li>1件の書籍検索では<code>Book</code>を戻り値にする。</li>
-<li>削除処理では、成功・失敗を表す<code>boolean</code>を戻り値にする。</li>
-<li>複数件の一覧取得では<code>List&lt;Book&gt;</code>を使用する。</li>
+<li>コンストラクタで <code>BookRepository</code> を受け取ると、Spring が自動で渡してくれる (<strong>コンストラクタインジェクション</strong>)。</li>
+<li>今は Repository を呼ぶだけだが、今後チェック処理などを足す場所になる。</li>
 </ul>
-<div class="note"><strong>補足:</strong> 今回はLesson_1と同じく、DBを使わずメモリ上のListでデータを管理します。そのため、アプリケーションを再起動するとデータは初期状態に戻ります。また、実際のWeb APIでは、対象データが存在しない場合に404などのHTTPステータスを返す設計も検討します。</div>
+<h4>Controller の作成</h4>
+<p><code>src/main/java/com/example/demo/controller/BookController.java</code></p>
+<pre><code class="language-java">package com.example.demo.controller;
+
+import com.example.demo.service.BookService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping(&quot;/books&quot;)
+public class BookController {
+
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
+    // (1) 書籍リストの表示
+    @GetMapping
+    public String list(Model model) {
+        model.addAttribute(&quot;books&quot;, bookService.findAll());
+        return &quot;books&quot;;
+    }
+}
+</code></pre>
+<ul>
+<li><code>@RequestMapping(&quot;/books&quot;)</code> をクラスに付けると、メソッドの URL は <code>/books</code> が前提になる。</li>
+<li><code>@GetMapping</code> (パスなし) は <code>GET /books</code> に対応する。</li>
+<li><code>model.addAttribute(&quot;books&quot;, ...)</code> で、書籍の一覧を画面に渡す。</li>
+</ul>
+<h4>画面 (テンプレート) の作成</h4>
+<p><code>src/main/resources/templates/books.html</code></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot; xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;書籍管理&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot;
+        href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;container my-4 d-grid gap-3&quot;&gt;
+
+    &lt;!-- (1) 書籍リストの表示 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍一覧&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;ul class=&quot;list-group&quot;&gt;
+          &lt;li class=&quot;list-group-item&quot;
+              th:each=&quot;book : ${books}&quot;
+              th:text=&quot;${book.title} + ' - ' + ${book.author}&quot;&gt;
+            タイトル - 著者
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<ul>
+<li><code>d-grid gap-3</code> は、各カードを縦に並べるための Bootstrap のクラス (React 版の <code>Stack</code> に相当)。</li>
+<li><code>th:each=&quot;book : ${books}&quot;</code> で、<code>books</code> の件数分 <code>&lt;li&gt;</code> が作られる。</li>
+<li><code>th:text</code> で、<code>タイトル - 著者</code> の形に整えて表示している。</li>
+<li>社内ネットワークで外部 CDN に接続できない場合は、Bootstrap の CSS ファイルを <code>resources/static</code> に置く方法もある (その場合 <code>static</code> フォルダを追加することになる)。</li>
+</ul>
+<p><code>./gradlew bootRun</code> で起動し、<a href="http://localhost:8080/books">http://localhost:8080/books</a> に3冊の本が表示されることを確認します。</p>
+<h3>(2) 書籍の登録</h3>
+<h4>Repository にメソッドを追加</h4>
+<p><code>BookRepository.java</code> に次のメソッドを追加します。</p>
+<pre><code class="language-java">public Book save(Book book) {
+    book.setId(nextId++);
+    books.add(book);
+    return book;
+}
+</code></pre>
+<ul>
+<li>画面から送られた <code>Book</code> には ID が入っていないので、ここで採番する。</li>
+</ul>
+<h4>Service にメソッドを追加</h4>
+<p><code>BookService.java</code> に次のメソッドを追加します。</p>
+<pre><code class="language-java">public Book add(Book book) {
+    return bookRepository.save(book);
+}
+</code></pre>
+<h4>Controller にメソッドを追加</h4>
+<p><code>BookController.java</code> に追加します (<code>import</code> も忘れずに)。</p>
+<pre><code class="language-java">import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import com.example.demo.model.Book;
+
+// (2) 書籍の登録
+@PostMapping(&quot;/add&quot;)
+public String add(@ModelAttribute Book book) {
+    bookService.add(book);
+    return &quot;redirect:/books&quot;;
+}
+</code></pre>
+<ul>
+<li><code>POST /books/add</code> で呼ばれる。</li>
+<li><code>@ModelAttribute Book book</code> により、フォームの <code>title</code> と <code>author</code> が <code>Book</code> に自動で詰められる。</li>
+<li>処理後に <code>redirect:/books</code> で一覧へ戻る (PRG パターン)。</li>
+</ul>
+<h4>画面にフォームを追加</h4>
+<p><code>books.html</code> の「(1) 書籍リストの表示」の<strong>上</strong>に、次を追加します。</p>
+<pre><code class="language-html">    &lt;!-- (2) 書籍の登録 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍登録&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/add}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;タイトル&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;title&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;タイトルを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;著者&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;author&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;著者を入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;追加&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+</code></pre>
+<ul>
+<li><code>name=&quot;title&quot;</code> と <code>name=&quot;author&quot;</code> が、<code>Book</code> のフィールド名と一致している。<strong>ここが違うと値が入らない。</strong></li>
+<li>追加ボタンを押すと、<code>POST /books/add</code> → 一覧へリダイレクトされる。</li>
+</ul>
+<h3>(3) 書籍の編集(練習問題)</h3>
+<h4>Repository / Service</h4>
+<p><strong>課題:</strong> <code>BookRepository</code> に <code>update</code>、<code>BookService</code> に <code>update</code> を作成してください。引数は <code>Book</code> 型です。</p>
+<ul>
+<li>✅ ヒント: Repository では、<code>for</code> 文で ID が一致する要素を探して <code>books.set(i, book)</code> で差し替えよう。</li>
+<li>✅ ヒント: ID の比較は <code>==</code> ではなく <code>equals</code> を使おう (<code>Integer</code> はオブジェクトのため)。</li>
+<li>✅ ヒント: Service は Repository を呼び出すだけでよい。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<p><code>BookRepository.java</code></p>
+<pre><code class="language-java">public void update(Book updatedBook) {
+    for (int i = 0; i &lt; books.size(); i++) {
+        if (books.get(i).getId().equals(updatedBook.getId())) {
+            books.set(i, updatedBook);
+            return;
+        }
+    }
+}
+</code></pre>
+<p><code>BookService.java</code></p>
+<pre><code class="language-java">public void update(Book book) {
+    bookRepository.update(book);
+}
+</code></pre>
+</details>
+<h4>Controller</h4>
+<p><strong>課題:</strong> <code>BookController</code> に <code>POST /books/edit</code> を処理するメソッドを作成してください。引数は <code>Book</code> 型です。</p>
+<ul>
+<li>✅ ヒント: 登録 (<code>add</code>) のメソッドを見直そう。呼び出す Service のメソッドが違うだけ。</li>
+<li>✅ ヒント: 最後は <code>redirect:/books</code> で一覧へ戻そう。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<pre><code class="language-java">// (3) 書籍の編集
+@PostMapping(&quot;/edit&quot;)
+public String edit(@ModelAttribute Book book) {
+    bookService.update(book);
+    return &quot;redirect:/books&quot;;
+}
+</code></pre>
+</details>
+<h4>画面</h4>
+<p><strong>課題:</strong> <code>books.html</code> に、ID・タイトル・著者を入力できる編集フォームを追加してください。送信先は <code>/books/edit</code> です。</p>
+<ul>
+<li>✅ ヒント: 登録フォームに、ID の入力欄 (<code>type=&quot;number&quot;</code> / <code>name=&quot;id&quot;</code>) を追加するイメージ。</li>
+<li>✅ ヒント: <code>th:action=&quot;@{/books/edit}&quot;</code> を使おう。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<pre><code class="language-html">    &lt;!-- (3) 書籍の編集 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍編集&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/edit}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;ID&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;id&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;編集するIDを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;タイトル&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;title&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;タイトルを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;著者&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;author&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;著者を入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;更新&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+</code></pre>
+</details>
+<blockquote>
+<p>存在しない ID を指定した場合、現状は何も起こりません。次の「削除」では、処理結果を <code>Boolean</code> で受け取る形を学びます。</p>
+</blockquote>
+<h3>(4) 書籍の削除(練習問題)</h3>
+<p>削除は、<strong>「削除できたかどうか」を <code>Boolean</code> 型で返す</strong>形で作ります。</p>
+<h4>Repository / Service</h4>
+<p><strong>課題:</strong> <code>BookRepository</code> に <code>deleteById</code>、<code>BookService</code> に <code>delete</code> を作成してください。引数は <code>Integer</code> の ID、<strong>戻り値は <code>Boolean</code> 型</strong>です。</p>
+<ul>
+<li>✅ ヒント: <code>List</code> の <code>removeIf</code> は、1件でも削除できたら <code>true</code> を返す。</li>
+<li>✅ ヒント: 条件は <code>book -&gt; book.getId().equals(id)</code>。</li>
+<li>✅ ヒント: Service は Repository の戻り値をそのまま返せばよい。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<p><code>BookRepository.java</code></p>
+<pre><code class="language-java">public Boolean deleteById(Integer id) {
+    return books.removeIf(book -&gt; book.getId().equals(id));
+}
+</code></pre>
+<p><code>BookService.java</code></p>
+<pre><code class="language-java">public Boolean delete(Integer id) {
+    return bookRepository.deleteById(id);
+}
+</code></pre>
+</details>
+<h4>Controller</h4>
+<p><strong>課題:</strong> <code>BookController</code> に <code>POST /books/delete</code> を処理するメソッドを作成してください。削除結果 (<code>Boolean</code>) に応じて、画面に表示するメッセージを変えてください。</p>
+<ul>
+<li>✅ ヒント: ID は <code>@RequestParam Integer id</code> で受け取ろう。</li>
+<li>✅ ヒント: リダイレクト先へ1回だけ値を渡すには、<code>RedirectAttributes</code> の <code>addFlashAttribute</code> を使おう。</li>
+<li>✅ ヒント: <code>Boolean</code> の結果で、メッセージを <code>? :</code> (三項演算子) で切り替えよう。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<pre><code class="language-java">import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+// (4) 書籍の削除
+@PostMapping(&quot;/delete&quot;)
+public String delete(@RequestParam Integer id, RedirectAttributes redirectAttributes) {
+    Boolean deleted = bookService.delete(id);
+    redirectAttributes.addFlashAttribute(&quot;message&quot;,
+            deleted ? &quot;削除しました。&quot; : &quot;指定されたIDの書籍は存在しません。&quot;);
+    return &quot;redirect:/books&quot;;
+}
+</code></pre>
+</details>
+<h4>画面</h4>
+<p><strong>課題:</strong> <code>books.html</code> に、ID を入力して削除するフォームと、メッセージの表示欄を追加してください。</p>
+<ul>
+<li>✅ ヒント: 削除フォームは、編集フォームから ID 以外の入力欄を除いたもの。</li>
+<li>✅ ヒント: メッセージは <code>th:if=&quot;${message}&quot;</code> で、値があるときだけ表示しよう。</li>
+</ul>
+<details>
+<summary>答えを見る (追加部分)</summary>
+<pre><code class="language-html">    &lt;!-- メッセージ表示 (最上部に配置) --&gt;
+    &lt;div class=&quot;alert alert-info&quot; th:if=&quot;${message}&quot; th:text=&quot;${message}&quot;&gt;&lt;/div&gt;
+
+    &lt;!-- (4) 書籍の削除 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍削除&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/delete}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;ID&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;id&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;削除するIDを入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-danger&quot;&gt;削除&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+</code></pre>
+</details>
+<details>
+<summary>完成形の books.html を見る</summary>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot; xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;書籍管理&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot;
+        href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;container my-4 d-grid gap-3&quot;&gt;
+
+    &lt;!-- メッセージ表示 --&gt;
+    &lt;div class=&quot;alert alert-info&quot; th:if=&quot;${message}&quot; th:text=&quot;${message}&quot;&gt;&lt;/div&gt;
+
+    &lt;!-- (2) 書籍の登録 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍登録&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/add}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;タイトル&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;title&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;タイトルを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;著者&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;author&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;著者を入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;追加&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- (3) 書籍の編集 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍編集&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/edit}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;ID&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;id&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;編集するIDを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;タイトル&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;title&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;タイトルを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;著者&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;author&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;著者を入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;更新&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- (4) 書籍の削除 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍削除&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form th:action=&quot;@{/books/delete}&quot; method=&quot;post&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;ID&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;id&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;削除するIDを入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-danger&quot;&gt;削除&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- (1) 書籍リストの表示 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍一覧&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;ul class=&quot;list-group&quot;&gt;
+          &lt;li class=&quot;list-group-item&quot;
+              th:each=&quot;book : ${books}&quot;
+              th:text=&quot;${book.title} + ' - ' + ${book.author}&quot;&gt;
+            タイトル - 著者
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+</details>
+<h3>よくあるつまずきポイント</h3>
+<table>
+<thead>
+<tr>
+<th>症状</th>
+<th>主な原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>画面ではなく文字列だけが表示される</td>
+<td><code>@RestController</code> になっている。<code>@Controller</code> にする</td>
+</tr>
+<tr>
+<td><code>Whitelabel Error Page</code> (404)</td>
+<td><code>templates</code> のスペルミス、または HTML ファイル名と <code>return</code> する名前が不一致</td>
+</tr>
+<tr>
+<td><code>th:text</code> の値が置き換わらない</td>
+<td><code>xmlns:th</code> の宣言漏れ、または <code>spring-boot-starter-thymeleaf</code> の依存漏れ</td>
+</tr>
+<tr>
+<td>フォームの値が <code>null</code> になる</td>
+<td><code>name</code> 属性と、<code>Book</code> のフィールド名 (setter) が不一致</td>
+</tr>
+<tr>
+<td>削除・編集が効かない</td>
+<td>ID の比較に <code>==</code> を使っている (<code>Integer</code> は <code>equals</code> を使う)</td>
+</tr>
+<tr>
+<td>登録後に更新ボタンで二重登録される</td>
+<td>POST のあとに <code>redirect:</code> していない</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Spring Boot の演習問題</h2>
+<h3>1. (1) 書籍リストの表示で ID も表示させてください。</h3>
+<ul>
+<li>課題: (1) 書籍リストの表示で、ID も表示させてください (<code>1 - 本1 - 著者1</code> の形式)。</li>
+<li>✅ ヒント: <code>books.html</code> の <code>th:text</code> を修正しよう。</li>
+<li>✅ ヒント: <code>${book.id}</code> を追加するだけ。Java の修正は不要。</li>
+</ul>
+<details>
+<summary>答えを見る</summary>
+<pre><code class="language-html">&lt;li class=&quot;list-group-item&quot;
+    th:each=&quot;book : ${books}&quot;
+    th:text=&quot;${book.id} + ' - ' + ${book.title} + ' - ' + ${book.author}&quot;&gt;
+  ID - タイトル - 著者
+&lt;/li&gt;
+</code></pre>
+<p>文字列の埋め込み記法 (<code>|...|</code>) を使うと、次のように短く書ける。</p>
+<pre><code class="language-html">&lt;li class=&quot;list-group-item&quot;
+    th:each=&quot;book : ${books}&quot;
+    th:text=&quot;|${book.id} - ${book.title} - ${book.author}|&quot;&gt;
+  ID - タイトル - 著者
+&lt;/li&gt;
+</code></pre>
+</details>
+<hr />
+<h2>6. 【参考】B案: 静的 HTML + JavaScript + REST API で作る場合</h2>
+<p>ここからは参考です。A案と<strong>同じ <code>Book</code> / <code>BookRepository</code> / <code>BookService</code></strong> を使い、<strong>画面の作り方と Controller だけ</strong>を変えます。</p>
+<h3>6-1. A案との違い</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A案 (Thymeleaf)</th>
+<th>B案 (REST API)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>画面</td>
+<td>サーバーが HTML を完成させて返す</td>
+<td>ブラウザが API を呼び出して画面を組み立てる</td>
+</tr>
+<tr>
+<td>HTML の置き場所</td>
+<td><code>resources/templates</code></td>
+<td><code>resources/static</code></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td><code>@Controller</code> (画面名を返す)</td>
+<td><code>@RestController</code> (データを返す)</td>
+</tr>
+<tr>
+<td>一覧の取得</td>
+<td><code>Model</code> に詰めて表示</td>
+<td><code>GET /api/books</code> で JSON を取得</td>
+</tr>
+<tr>
+<td>登録の送信</td>
+<td><code>&lt;form&gt;</code> の POST → リダイレクト</td>
+<td>JavaScript の <code>fetch</code> で JSON を POST</td>
+</tr>
+<tr>
+<td>画面の更新</td>
+<td>ページを再読み込み</td>
+<td>一覧部分だけを書き換え</td>
+</tr>
+</tbody>
+</table>
+<p>React 版 (Lesson_3 / Lesson 4) に近い考え方です。</p>
+<h3>6-2. 追加・変更するファイル</h3>
+<p>既存のフォルダ構成は変えず、<code>resources</code> に <code>static</code> フォルダと2ファイルを<strong>追加</strong>します。</p>
+<pre><code class="language-text">src/main
+├── java/com/example/demo
+│   └── controller
+│       └── BookController.java   ← @RestController に書き換え (B案を試すとき)
+└── resources
+    ├── application.yml
+    ├── templates                  ← A案で使用 (B案では使わない)
+    └── static                     ← 今回追加
+        ├── index.html
+        └── app.js
+</code></pre>
+<blockquote>
+<p>フォルダ構成を増やさないため、ここでは <strong><code>BookController</code> を <code>@RestController</code> に書き換える</strong>形で説明します。A案のコードは別の場所に控えておくか、Git で管理しておきましょう。実際の現場では、画面用とAPI用で Controller を分けることも多いです。
+<code>Book</code> / <code>BookRepository</code> / <code>BookService</code> は、A案の (1)(2) で作成したものを<strong>そのまま</strong>使います。</p>
+</blockquote>
+<h3>6-3. 書籍リストの表示</h3>
+<h4>Controller (API 用)</h4>
+<p><code>BookController.java</code></p>
+<pre><code class="language-java">package com.example.demo.controller;
+
+import com.example.demo.model.Book;
+import com.example.demo.service.BookService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/books&quot;)
+public class BookController {
+
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
+    // (1) 書籍リストの取得
+    @GetMapping
+    public List&lt;Book&gt; list() {
+        return bookService.findAll();
+    }
+}
+</code></pre>
+<ul>
+<li><code>@RestController</code> のメソッドは、戻り値 (<code>List&lt;Book&gt;</code>) を<strong>JSON に変換してレスポンス</strong>として返す。</li>
+<li>URL は <code>/api/books</code>。画面用の URL と区別するため、<code>/api</code> を付けるのが一般的。</li>
+<li>起動後、<a href="http://localhost:8080/api/books">http://localhost:8080/api/books</a> をブラウザで開くと、次のような JSON が表示される。</li>
+</ul>
+<pre><code class="language-json">[
+  {&quot;id&quot;: 1, &quot;title&quot;: &quot;本1&quot;, &quot;author&quot;: &quot;著者1&quot;},
+  {&quot;id&quot;: 2, &quot;title&quot;: &quot;本2&quot;, &quot;author&quot;: &quot;著者2&quot;},
+  {&quot;id&quot;: 3, &quot;title&quot;: &quot;本3&quot;, &quot;author&quot;: &quot;著者3&quot;}
+]
+</code></pre>
+<h4>画面 (HTML)</h4>
+<p><code>src/main/resources/static/index.html</code></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;書籍管理 (API版)&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot;
+        href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;container my-4 d-grid gap-3&quot;&gt;
+
+    &lt;!-- (1) 書籍リストの表示 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍一覧&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;ul class=&quot;list-group&quot; id=&quot;book-list&quot;&gt;&lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+  &lt;script src=&quot;/app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<ul>
+<li><code>static</code> に置いたファイルは、<strong>Controller を経由せずにそのまま配信</strong>される。<code>index.html</code> は <a href="http://localhost:8080/">http://localhost:8080/</a> で表示される。</li>
+<li><code>&lt;ul id=&quot;book-list&quot;&gt;</code> は空のまま。中身は JavaScript が作る。</li>
+<li><code>&lt;script&gt;</code> は <code>&lt;/body&gt;</code> の直前に置き、HTML の読み込み後に実行させる。</li>
+</ul>
+<h4>JavaScript</h4>
+<p><code>src/main/resources/static/app.js</code></p>
+<pre><code class="language-javascript">const list = document.getElementById(&quot;book-list&quot;);
+
+// (1) 書籍リストの取得と表示
+async function loadBooks() {
+  const response = await fetch(&quot;/api/books&quot;);
+  const books = await response.json();
+
+  list.replaceChildren(); // 一度空にする
+  books.forEach((book) =&gt; {
+    const li = document.createElement(&quot;li&quot;);
+    li.className = &quot;list-group-item&quot;;
+    li.textContent = `${book.title} - ${book.author}`;
+    list.appendChild(li);
+  });
+}
+
+loadBooks();
+</code></pre>
+<ul>
+<li><code>fetch(&quot;/api/books&quot;)</code> で API を呼び出し、<code>response.json()</code> で JSON を JavaScript の配列に変換する。</li>
+<li><code>books.forEach(...)</code> は、Thymeleaf の <code>th:each</code> に相当する。</li>
+<li><code>textContent</code> を使うことで、入力値に <code>&lt;script&gt;</code> などが含まれていても<strong>文字列として表示</strong>される。<code>innerHTML</code> で組み立てると、悪意のあるスクリプトが実行される危険がある (XSS)。</li>
+</ul>
+<h3>6-4. 書籍の登録</h3>
+<h4>Controller にメソッドを追加</h4>
+<p><code>BookController.java</code> に追加します。</p>
+<pre><code class="language-java">import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+// (2) 書籍の登録
+@PostMapping
+public Book add(@RequestBody Book book) {
+    return bookService.add(book);
+}
+</code></pre>
+<ul>
+<li><code>POST /api/books</code> で呼ばれる。</li>
+<li><code>@RequestBody Book book</code> は、リクエストの <strong>JSON を <code>Book</code> に変換</strong>して受け取る。A案の <code>@ModelAttribute</code> (フォームの値を受け取る) との違いに注意。</li>
+<li>登録した <code>Book</code> (採番された ID 付き) を、そのまま JSON として返す。</li>
+<li>画面遷移 (リダイレクト) は不要。画面の更新は JavaScript 側で行う。</li>
+</ul>
+<h4>画面にフォームを追加</h4>
+<p><code>index.html</code> の「(1) 書籍リストの表示」の<strong>上</strong>に追加します。</p>
+<pre><code class="language-html">    &lt;!-- (2) 書籍の登録 --&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;card-header&quot;&gt;書籍登録&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form id=&quot;add-form&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot;&gt;タイトル&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;title&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;タイトルを入力してください。&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;著者&lt;/label&gt;
+            &lt;input type=&quot;text&quot; name=&quot;author&quot; class=&quot;form-control&quot;
+                   placeholder=&quot;著者を入力してください。&quot;&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary&quot;&gt;追加&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+</code></pre>
+<ul>
+<li>A案と違い、<code>th:action</code> や <code>method=&quot;post&quot;</code> は<strong>書かない</strong>。送信は JavaScript が行う。</li>
+</ul>
+<h4>JavaScript に登録処理を追加</h4>
+<p><code>app.js</code> の <code>loadBooks();</code> の<strong>前</strong>に追加します。</p>
+<pre><code class="language-javascript">const form = document.getElementById(&quot;add-form&quot;);
+
+// (2) 書籍の登録
+form.addEventListener(&quot;submit&quot;, async (event) =&gt; {
+  event.preventDefault(); // フォーム送信によるページ遷移を防ぐ
+
+  const book = {
+    title: form.elements.title.value,
+    author: form.elements.author.value,
+  };
+
+  await fetch(&quot;/api/books&quot;, {
+    method: &quot;POST&quot;,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify(book),
+  });
+
+  form.reset();  // 入力欄を空にする
+  loadBooks();   // 一覧を再取得して表示
+});
+</code></pre>
+<ul>
+<li><code>event.preventDefault()</code> は、React 版 (<code>AddBook</code>) と同じ役割。</li>
+<li><code>JSON.stringify(book)</code> で、オブジェクトを JSON 文字列に変換して送る。</li>
+<li><code>&quot;Content-Type&quot;: &quot;application/json&quot;</code> を付けないと、サーバー側が JSON として受け取れない。</li>
+<li>登録後に <code>loadBooks()</code> を呼び、<strong>ページ全体を再読み込みせずに一覧だけ更新</strong>している。A案との操作感の違いは、ここに表れる。</li>
+</ul>
+<h3>6-5. A案とB案のまとめ</h3>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>A案 (Thymeleaf)</th>
+<th>B案 (REST API)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学習の範囲</td>
+<td>Java 中心</td>
+<td>Java + JavaScript</td>
+</tr>
+<tr>
+<td>構成の単純さ</td>
+<td>単純</td>
+<td>画面とサーバーの2つを意識する必要あり</td>
+</tr>
+<tr>
+<td>画面の操作感</td>
+<td>ページ遷移あり</td>
+<td>ページ遷移なし (スムーズ)</td>
+</tr>
+<tr>
+<td>他システム・アプリとの連携</td>
+<td>別途 API が必要</td>
+<td>API をそのまま再利用できる</td>
+</tr>
+<tr>
+<td>向いている場面</td>
+<td>業務画面、管理画面、既存システムの保守</td>
+<td>他システム連携、API 提供を伴う開発</td>
+</tr>
+</tbody>
+</table>
+<p>どちらの場合も、<strong>Service / Repository / Model は同じものを使い回せる</strong>ことが重要なポイントです。業務ロジックを Controller に書かず、層を分けておく理由はここにあります。</p>
+<hr />
+<h2>7. 次の Lesson に向けて</h2>
+<ul>
+<li>現在のデータはメモリ上の <code>List</code> のため、<strong>アプリを再起動すると初期状態に戻る</strong>。</li>
+<li>次の Lesson では、<code>BookRepository</code> の中身をデータベース連携に置き換えていく想定です (※次 Lesson の内容は想定です)。</li>
+<li>本 Lesson で Controller → Service → Repository を分けておいたことで、<strong>Repository を差し替えるだけ</strong>で済むようになっている。</li>
+</ul>
+
 </main></body></html>
